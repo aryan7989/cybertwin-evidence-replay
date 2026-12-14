@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>CyberTwin | Evidence workspace</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CyberTwin home">
+      <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 27 7v8c0 7.2-4.5 11.7-11 14C9.5 26.7 5 22.2 5 15V7l11-4Z"/><path d="m11.2 16 3.2 3.2 6.7-7"/></svg></span>
+      <span><strong>CyberTwin</strong><small>Digital-twin cyber-forensics workspace · local only</small></span>
+    </a>
+    <div class="top-actions">
+      <div class="case-choice"><label for="caseSelect">CASE</label><select id="caseSelect"><option value="optc-h201">DARPA OpTC · h201 · Sep 23, 2019</option></select></div>
+      <button id="newCaseButton" class="button subtle">New case</button>
+      <span class="local-badge"><i></i> LOCAL</span>
+      <button id="exportButton" class="button primary"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m0 0 4-4m-4 4L6 8M3 14v3h14v-3"/></svg> Export report</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="left-column">
+      <section class="panel case-panel">
+        <div class="panel-kicker">CASE OVERVIEW <span class="live-dot"></span></div>
+        <h1>DARPA OpTC <span>h201</span></h1>
+        <div class="case-id mono">case · optc-h201-2019-09-23</div>
+        <p class="case-description">Held-out endpoint provenance replay. Seven benign days seed the baseline; Sep 23 events update the investigation state in timestamp order.</p>
+        <div class="case-meta"><span>DATASET</span><b>PIDSMaker preprocessed</b></div>
+        <div class="case-meta"><span>INTEGRITY</span><b class="amber-text">Locally hashed · unverified</b></div>
+        <div class="stat-grid">
+          <div class="stat"><b id="eventsStat">—</b><span>OBSERVATIONS</span></div>
+          <div class="stat"><b id="entitiesStat">—</b><span>ENTITIES</span></div>
+          <div class="stat"><b id="linksStat">—</b><span>RELATIONSHIPS</span></div>
+          <div class="stat"><b id="findingsStat">—</b><span>REVIEW ITEMS</span></div>
+          <div class="stat"><b id="sourceStat">—</b><span>SOURCE FILES</span></div>
+          <div class="stat"><b id="snapshotsStat">—</b><span>CHECKPOINTS</span></div>
+        </div>
+        <label class="field-label" for="caseNotes">INVESTIGATOR NOTES <span>saved on this device</span></label>
+        <textarea id="caseNotes" placeholder="Add local notes for this review…"></textarea>
+        <button class="button subtle full" id="saveNotes">Save notes</button>
+      </section>
+
+      <section class="panel evidence-panel">
+        <div class="panel-head"><div><div class="panel-kicker">EVIDENCE SOURCES</div><p class="muted small">Read-only source references used for this replay.</p></div><span class="count-pill" id="evidenceCount">—</span></div>
+        <div id="sourceList" class="source-list"></div>
+        <div class="integrity-note"><span>ⓘ</span><p>SHA-256 values are local fingerprints. They have not been checked against trusted upstream hashes.</p></div>
+      </section>
+    </aside>
+
+    <section class="center-column">
+      <div class="panel center-toolbar">
+        <nav class="tabs" aria-label="Case views">
+          <button class="tab" data-tab="timeline">Timeline</button>
+          <button class="tab active" data-tab="graph">Relationship graph</button>
+          <button class="tab" data-tab="history">Twin history</button>
+        </nav>
+        <div class="replay-row">
+          <label for="stateMoment">REPLAY STATE</label>
+          <select id="stateMoment"><option value="latest">Latest state · all observations</option><option value="resulting">After selected observation</option><option value="prior">Before selected observation</option></select>
+          <span class="equation-chip"><span class="eq-mark">Φ</span> S<sub>t+1</sub> = Φ(S<sub>t</sub>, e<sub>t</sub>)</span>
+        </div>
+      </div>
+
+      <div id="stateBanner" class="state-banner"><span class="banner-icon">↻</span><div><b>Latest investigation state</b><small>Every held-out event was replayed in timestamp order using the recorded transition rule.</small></div><button id="latestButton" class="button outline">Return to latest</button></div>
+
+      <section class="panel viz-panel">
+        <div class="viz-heading"><div><div class="panel-kicker" id="vizTitle">OBSERVED RELATIONSHIPS</div><div class="viz-subtitle" id="vizSubtitle">Top-ranked event relationships · select a node or finding to inspect provenance</div></div><div class="viz-tools"><span class="graph-status"><i></i> Evidence-linked</span><button id="fitGraph" class="icon-button" title="Fit graph">Fit</button></div></div>
+        <div id="graphView" class="viz-view">
+          <div class="graph-legend"><span><i class="legend-dot process"></i>Process</span><span><i class="legend-dot file"></i>File</span><span><i class="legend-dot netflow"></i>Netflow</span><span><i class="legend-line"></i>Observed event</span><span><i class="legend-ring"></i>Selected finding</span></div>
+          <svg id="relationshipGraph" viewBox="0 0 1000 570" role="img" aria-label="Interactive graph of ranked observed provenance events"></svg>
+          <div class="graph-caption"><span>Graph shows observed edges from the ranked review set.</span><span>Dashed highlight marks a model-ranked review item, not an inferred relationship.</span></div>
+        </div>
+        <div id="timelineView" class="viz-view hidden"><div class="timeline-summary"><span>SEP 23, 2019 · UTC</span><b id="timelineCandidateCount">— ranked candidates</b><span>Dots are model-ranked observations, not confirmed incidents.</span></div><div id="timelineAxis" class="timeline-axis"></div><div id="timelineList" class="timeline-list"></div></div>
+        <div id="historyView" class="viz-view hidden"><div class="history-intro"><b>Deterministic state checkpoints</b><span id="historyCoverage">Select a recorded checkpoint or the final replay state to inspect its summary.</span></div><div id="checkpointList" class="checkpoint-list"></div></div>
+      </section>
+
+      <section class="panel state-panel">
+        <div class="state-panel-head"><div><div class="panel-kicker">INVESTIGATION STATE <span class="equation-inline">S<sub>t+1</sub> = Φ(S<sub>t</sub>, e<sub>t</sub>)</span></div><p class="muted small" id="stateDescription">State changes are rule-driven and linked to source events.</p></div><span class="version-pill" id="stateVersion">v—</span></div>
+        <div class="component-grid" id="componentGrid"></div>
+        <div class="confidence-row"><div><span class="field-label">CONFIDENCE VECTOR</span><small>Unknown values stay unknown; anomaly scores are separate.</small></div><div class="confidence-fields" id="confidenceFields"></div></div>
+      </section>
+    </section>
+
+    <aside class="right-column">
+      <section class="panel findings-panel">
+        <div class="panel-head"><div><div class="panel-kicker">FINDINGS FOR REVIEW</div><p class="muted small">Model-ranked hypotheses · each links to an observed event.</p></div><span class="count-pill blue" id="findingCountPill">—</span></div>
+        <div class="search-wrap"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><input id="findingSearch" type="search" placeholder="Search event or entity ID"></div>
+        <div id="findingsList" class="findings-list"></div>
+        <div class="list-foot" id="listFoot">Showing ranked items from the held-out replay</div>
+      </section>
+      <section class="panel details-panel">
+        <div class="panel-kicker">EVENT DETAILS</div>
+        <div id="eventDetails" class="event-details"><p class="muted">Select a timeline event, relationship, or finding to inspect its evidence and transition.</p></div>
+        <div class="transition-block"><div class="transition-title"><span class="panel-kicker">Φ TRANSITION</span><span class="origin-tag">RULE-BASED</span></div><div id="transitionDetails" class="muted small">Choose an event to view S<sub>t</sub>, the evidence event e<sub>t</sub>, and S<sub>t+1</sub>.</div></div>
+      </section>
+      <section class="panel metric-panel">
+        <div class="panel-kicker">BASELINE PERFORMANCE</div><div class="metric-line"><span>Node ROC-AUC</span><b id="aucMetric">—</b></div><div class="metric-line"><span>Node average precision</span><b id="apMetric">—</b></div><div class="metric-line"><span>Positive node prevalence</span><b id="prevalenceMetric">—</b></div><p class="metric-note">Held-out labels are evaluation-only. These aggregate metrics are not per-event confidence.</p>
+      </section>
+    </aside>
+  </main>
+  <dialog id="uploadDialog" class="upload-dialog">
+    <form id="uploadForm" method="dialog">
+      <div class="upload-head"><div><div class="panel-kicker">NEW LOCAL CASE</div><h2>Upload event evidence</h2><p class="muted small">Files stay in this CyberTwin project on this computer.</p></div><button type="button" id="closeUpload" class="icon-button">Close</button></div>
+      <label class="upload-label">Case name<input name="case_name" required maxlength="80" placeholder="e.g. Workstation incident · 2026-04-12"></label>
+      <label class="upload-label">Incident evidence files<input id="incidentFiles" name="incident_files" type="file" multiple required accept=".csv,.json,.jsonl,.ndjson,.gz"></label>
+      <p class="upload-help">CSV, JSON, JSONL/NDJSON, or gzip-compressed CSV/JSONL/NDJSON. Up to 25 MB per file and 100 MB total. Files in each group must use the same field layout.</p>
+      <div class="mapping-grid"><h3>Incident field mapping <small>Required: timestamp, source, action, target</small></h3><div id="incidentMapping" class="mapping-fields"></div></div>
+      <details class="baseline-details"><summary>Add an optional benign baseline</summary><p class="upload-help">A baseline enables unsupervised edge-surprisal ranking. Without one, CyberTwin only replays evidence and makes no anomaly or attack verdict.</p><label class="upload-label">Baseline files<input id="baselineFiles" name="baseline_files" type="file" multiple accept=".csv,.json,.jsonl,.ndjson,.gz"></label><div class="mapping-grid"><h3>Baseline field mapping <small>Use the same required fields</small></h3><div id="baselineMapping" class="mapping-fields"></div></div></details>
+      <div class="upload-equation"><b>Replay equation</b><code>S<sub>t+1</sub> = Φ(S<sub>t</sub>, e<sub>t</sub>)</code><span>Timestamp order · original event rows retained as evidence · unknown confidence stays unknown</span></div>
+      <div id="uploadError" class="upload-error" role="alert"></div><div class="upload-actions"><button type="button" id="cancelUpload" class="button subtle">Cancel</button><button type="submit" id="submitUpload" class="button primary">Create case and replay</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

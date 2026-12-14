@@ -1,0 +1,2 @@
+{"event_type":"PROCESS_START","subject":{"id":"proc-1","type":"PROCESS"},"object":{"id":"file-1","type":"FILE"},"relation":"READ","timestamp":"2026-11-20T10:15:30Z"}
+{"subject":{"id":"proc-2"},"timestamp":"bad"}

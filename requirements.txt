@@ -1,0 +1,4 @@
+PyYAML>=6.0.2
+pytest>=8.3
+pyarrow>=18
+scikit-learn>=1.6

@@ -1,0 +1,2 @@
+event_type,subject_id,subject_type,object_id,object_type,relation,timestamp
+NETWORK_CONNECT,p3,PROCESS,s1,SOCKET,CONNECTED,2026-11-20T10:20:00Z

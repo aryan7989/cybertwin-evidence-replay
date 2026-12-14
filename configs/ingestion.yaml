@@ -1,0 +1,10 @@
+field_mappings:
+  event_type: [event_type]
+  subject_id: [subject.id, subject_id]
+  subject_type: [subject.type, subject_type]
+  object_id: [object.id, object_id]
+  object_type: [object.type, object_type]
+  relation: [relation]
+  timestamp: [timestamp]
+  host_id: [host.id, host_id]
+  hostname: [host.hostname, hostname]

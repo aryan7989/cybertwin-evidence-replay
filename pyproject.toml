@@ -1,0 +1,10 @@
+[project]
+name="cybertwin"
+version="0.1.0"
+requires-python=">=3.11"
+dependencies=["PyYAML>=6.0.2"]
+[project.optional-dependencies]
+dev=["pytest>=8.3"]
+[tool.pytest.ini_options]
+pythonpath=["src"]
+testpaths=["tests"]
